@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Curso de Redes – Escalamiento, Redundancia, Enlaces, WLAN, OSPF, EIGRP</title>
+  <meta name="description" content="Curso completo de redes para jóvenes mexicanos (19-21). Unidades 1 a 6 con explicaciones detalladas. HTML, CSS y JS vanilla. Responsive." />
+  <style>
+    :root{
+      --bg: #0e1116;
+      --panel: #11151c;
+      --muted: #9aa4b2;
+      --text: #e6e9ee;
+      --brand: #57a6ff;
+      --accent: #9cffd0;
+      --card: #141a22;
+      --border: #1e2630;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji';
+      background: var(--bg); color: var(--text);
+      line-height: 1.6;
+    }
+    a{color: var(--brand); text-decoration: none}
+    a:hover{text-decoration: underline}
+    header{
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(8px);
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar{
+      display:flex; align-items:center; gap:.75rem;
+      padding:.75rem 1rem; max-width:1200px; margin:0 auto;
+    }
+    .brand{display:flex; align-items:center; gap:.5rem; font-weight:700}
+    .brand .dot{width:10px; height:10px; border-radius:999px; background: linear-gradient(135deg, var(--brand), var(--accent)); box-shadow: 0 0 16px color-mix(in srgb, var(--brand) 50%, transparent)}
+    .search{
+      flex:1; display:flex; align-items:center; gap:.5rem; 
+      background: var(--panel); border:1px solid var(--border); border-radius: 12px; padding:.35rem .6rem;
+    }
+    .search input{flex:1; background:transparent; border:0; outline:0; color:var(--text); font-size: .95rem}
+    .actions{display:flex; gap:.5rem}
+    .btn{background: var(--panel); color: var(--text); border:1px solid var(--border); padding:.5rem .75rem; border-radius:10px; cursor:pointer}
+    .btn:hover{border-color: color-mix(in srgb, var(--brand) 60%, var(--border))}
+
+    .layout{display:grid; grid-template-columns: 280px 1fr; gap:1rem; max-width:1200px; margin:1rem auto; padding: 0 1rem}
+    nav#toc{position:sticky; top:68px; align-self:start; height: calc(100dvh - 84px); overflow:auto; background: var(--panel); border:1px solid var(--border); border-radius:14px; padding:.75rem}
+    .toc-title{font-weight:700; margin:.25rem .5rem .5rem}
+    .toc a{display:block; padding:.3rem .5rem; border-radius:8px; color:var(--muted)}
+    .toc a:hover{background: var(--card); color:var(--text)}
+    .toc .lvl1{margin-top:.4rem; font-weight:700; color:var(--text)}
+    .toc .lvl2{padding-left:.75rem}
+    .toc .lvl3{padding-left:1.5rem}
+
+    main{min-width:0}
+    section.unit{background: var(--panel); border:1px solid var(--border); border-radius:16px; overflow:hidden; margin-bottom:1rem}
+    .unit-header{display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.25rem; background: linear-gradient(180deg, color-mix(in srgb, var(--panel) 80%, var(--brand) 20%), var(--panel)); border-bottom:1px solid var(--border)}
+    .unit-header h2{margin:0}
+    .unit-header .unit-actions{display:flex; gap:.5rem}
+    .unit-body{padding:1rem 1.25rem; display:grid; gap:1rem}
+
+    article.topic{background: var(--card); border:1px solid var(--border); border-radius:14px; padding:1rem}
+    article.topic h3{margin:.2rem 0 .4rem}
+    article.topic h4{margin:.6rem 0 .2rem; color: var(--accent)}
+    ul{margin:.2rem 0 .6rem 1.25rem}
+    li{margin:.25rem 0}
+
+    .img-slot{position:relative; border:1px dashed color-mix(in srgb, var(--muted) 50%, var(--border)); border-radius:12px; background: #0b0e13; display:flex; align-items:center; justify-content:center; min-height: 200px; margin:.5rem 0}
+    .img-slot img{max-width:100%; height:auto; display:block; border-radius:12px}
+    .img-slot::after{content: attr(data-label) ' (reemplaza src de la <img>)'; position:absolute; inset:auto auto 10px 12px; color:var(--muted); font-size:.85rem}
+
+    .k{display:inline-block; padding:.15rem .45rem; border:1px solid var(--border); border-radius:6px; background: #0b0e13; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; font-size:.85rem}
+
+    .footer{max-width:1200px; margin:3rem auto 4rem; padding:0 1rem; color:var(--muted)}
+
+    /* Mobile */
+    @media (max-width: 980px){
+      .layout{grid-template-columns: 1fr}
+      nav#toc{position: fixed; top: 64px; left:0; right:0; height: calc(100dvh - 70px); transform: translateY(-110%); transition: transform .25s ease; z-index: 40}
+      nav#toc.open{transform: translateY(0)}
+      .btn.menu{display:inline-flex}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <button class="btn menu" aria-label="Menú" onclick="document.getElementById('toc').classList.toggle('open')">☰</button>
+      <div class="brand"><span class="dot"></span> <span>Curso de Redes</span></div>
+      <div class="search" role="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79L20 21.49 21.49 20 15.5 14Zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14Z"/></svg>
+        <input id="q" type="search" placeholder="Buscar en el contenido (ej. OSPF, VLAN, EtherChannel)" oninput="filterContent(this.value)" />
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="expandAll(true)">Expandir todo</button>
+        <button class="btn" onclick="expandAll(false)">Colapsar todo</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav id="toc" aria-label="Índice de contenido">
+      <div class="toc">
+        <div class="toc-title">Unidades</div>
+        <a class="lvl1" href="#u1">Unidad 1 – Escalamiento de Redes</a>
+          <a class="lvl2" href="#u1-1">1.1 Implementación de un diseño de red</a>
+          <a class="lvl3" href="#u1-1-1">1.1.1 Diseño jerárquico de la red</a>
+          <a class="lvl3" href="#u1-1-2">1.1.2 Expansión de la red</a>
+          <a class="lvl2" href="#u1-2">1.2 Selección de dispositivos</a>
+          <a class="lvl3" href="#u1-2-1">1.2.1 Hardware del switch</a>
+          <a class="lvl3" href="#u1-2-2">1.2.2 Hardware de router</a>
+          <a class="lvl3" href="#u1-2-3">1.2.3 Administración de dispositivos</a>
+        <a class="lvl1" href="#u2">Unidad 2 – Redundancia de LAN</a>
+          <a class="lvl2" href="#u2-1">2.1 Conceptos de árbol de expansión</a>
+          <a class="lvl3" href="#u2-1-1">2.1.1 Propósito de árbol de expansión</a>
+          <a class="lvl3" href="#u2-1-2">2.1.2 Funcionamiento de STP</a>
+          <a class="lvl2" href="#u2-2">2.2 Variedades de protocolos de árbol de expansión</a>
+          <a class="lvl3" href="#u2-2-1">2.2.1 Descripción general</a>
+          <a class="lvl3" href="#u2-2-2">2.2.2 PVST+</a>
+          <a class="lvl3" href="#u2-2-3">2.2.3 PVST+ rápido</a>
+          <a class="lvl2" href="#u2-3">2.3 Configuración del árbol de expansión</a>
+          <a class="lvl3" href="#u2-3-1">2.3.1 Configuración de PVST+</a>
+          <a class="lvl3" href="#u2-3-2">2.3.2 Configuración rápida de PVST+</a>
+          <a class="lvl3" href="#u2-3-3">2.3.3 Problemas de configuración de STP</a>
+          <a class="lvl3" href="#u2-3-4">2.3.4 Administración de dispositivos</a>
+          <a class="lvl2" href="#u2-4">2.4 Protocolos de redundancia de primer salto</a>
+          <a class="lvl3" href="#u2-4-1">2.4.1 Conceptos de protocolos de redundancia de primer salto</a>
+          <a class="lvl3" href="#u2-4-2">2.4.2 Variedades de protocolos de redundancia de primer salto</a>
+          <a class="lvl3" href="#u2-4-3">2.4.3 Verificación de FHRP</a>
+        <a class="lvl1" href="#u3">Unidad 3 – Agregación de enlaces</a>
+          <a class="lvl2" href="#u3-1">3.1 Conceptos del agregado de enlace</a>
+          <a class="lvl3" href="#u3-1-1">3.1.1 Agregación de enlaces</a>
+          <a class="lvl3" href="#u3-1-2">3.1.2 Funcionamiento de EtherChannel</a>
+          <a class="lvl2" href="#u3-2">3.2 Configuración del agregado de enlaces</a>
+          <a class="lvl3" href="#u3-2-1">3.2.1 Configuración de EtherChannel</a>
+          <a class="lvl3" href="#u3-2-2">3.2.2 Verificación y resolución de problemas del EtherChannel</a>
+        <a class="lvl1" href="#u4">Unidad 4 – LAN inalámbricas</a>
+          <a class="lvl2" href="#u4-1">4.1 Conceptos de tecnología inalámbrica</a>
+          <a class="lvl3" href="#u4-1-1">4.1.1 Introducción a la tecnología inalámbrica</a>
+          <a class="lvl3" href="#u4-1-2">4.1.2 Componentes de WLANs</a>
+          <a class="lvl3" href="#u4-1-3">4.1.3 Topologías de WLAN 802.11</a>
+          <a class="lvl2" href="#u4-2">4.2 Operaciones de LAN inalámbrica</a>
+          <a class="lvl3" href="#u4-2-1">4.2.1 Estructura de tramas 802.11</a>
+          <a class="lvl3" href="#u4-2-2">4.2.2 Operación inalámbrica</a>
+          <a class="lvl3" href="#u4-2-3">4.2.3 Administración de canales</a>
+          <a class="lvl2" href="#u4-3">4.3 Seguridad de una LAN inalámbrica</a>
+          <a class="lvl3" href="#u4-3-1">4.3.1 Amenazas de WLAN</a>
+          <a class="lvl3" href="#u4-3-2">4.3.2 Protección de WLAN</a>
+          <a class="lvl2" href="#u4-4">4.4 Configuración de LAN inalámbricas</a>
+          <a class="lvl3" href="#u4-4-1">4.4.1 Configuración de router inalámbrico</a>
+          <a class="lvl3" href="#u4-4-2">4.4.2 Configuración de clientes inalámbricos</a>
+          <a class="lvl3" href="#u4-4-3">4.4.3 Resolución de problemas WLAN</a>
+        <a class="lvl1" href="#u5">Unidad 5 – OSPF Multiárea</a>
+          <a class="lvl2" href="#u5-1">5.1 Funcionamiento de OSPF multiárea</a>
+          <a class="lvl3" href="#u5-1-1">5.1.1 Funcionamiento de LSA de OSPF multiárea</a>
+          <a class="lvl3" href="#u5-1-2">5.1.2 Tabla de routing y tipos de rutas OSPF</a>
+          <a class="lvl2" href="#u5-2">5.2 Configuración OSPF de diversas áreas</a>
+          <a class="lvl3" href="#u5-2-1">5.2.1 Configuración de OSPF de diversas áreas</a>
+          <a class="lvl3" href="#u5-2-2">5.2.2 Resumen de rutas OSPF</a>
+          <a class="lvl3" href="#u5-2-3">5.2.3 Verificación de OSPF de diversas áreas</a>
+        <a class="lvl1" href="#u6">Unidad 6 – EIGRP</a>
+          <a class="lvl2" href="#u6-1">6.1 Características de EIGRP</a>
+          <a class="lvl3" href="#u6-1-1">6.1.1 Características básicas de EIGRP</a>
+          <a class="lvl3" href="#u6-1-2">6.1.2 Tipos de paquetes EIGRP</a>
+          <a class="lvl3" href="#u6-1-3">6.1.3 Mensajes de EIGRP</a>
+          <a class="lvl2" href="#u6-2">6.2 Configuración de EIGRP para IPv4</a>
+          <a class="lvl3" href="#u6-2-1">6.2.1 Configuración de EIGRP con IPv4</a>
+          <a class="lvl3" href="#u6-2-2">6.2.2 Verificación de EIGRP con IPv4</a>
+          <a class="lvl2" href="#u6-3">6.3 Funcionamiento de EIGRP</a>
+          <a class="lvl3" href="#u6-3-1">6.3.1 Detección inicial de rutas EIGRP</a>
+          <a class="lvl3" href="#u6-3-2">6.3.2 Métricas</a>
+          <a class="lvl3" href="#u6-3-3">6.3.3 DUAL y la tabla de topología</a>
+          <a class="lvl3" href="#u6-3-4">6.3.4 DUAL y la convergencia</a>
+          <a class="lvl2" href="#u6-4">6.4 Configuración de EIGRP para IPv6</a>
+          <a class="lvl3" href="#u6-4-1">6.4.1 Comparación entre EIGRP para IPv4 e IPv6</a>
+          <a class="lvl3" href="#u6-4-2">6.4.2 Configuración de EIGRP para IPv6</a>
+          <a class="lvl3" href="#u6-4-3">6.4.3 Verificación de EIGRP para IPv6</a>
+      </div>
+    </nav>
+
+    <main id="content">
+
+      <!-- ============================= -->
+      <!-- UNIDAD 1                     -->
+      <!-- ============================= -->
+      <section id="u1" class="unit" aria-label="Unidad 1 – Escalamiento de Redes">
+        <div class="unit-header">
+          <h2>Unidad 1 – Escalamiento de Redes</h2>
+          <div class="unit-actions">
+            <button class="btn" onclick="toggleUnit(this)">Colapsar</button>
+          </div>
+        </div>
+        <div class="unit-body">
+
+          <article id="u1-1" class="topic">
+            <h3>1.1 Implementación de un diseño de red</h3>
+            <h4>Explicación general</h4>
+            <p>La implementación de un diseño de red es el paso en el que llevamos a la práctica todo lo que se planeó en la etapa de diseño. No se trata solo de conectar cables y encender equipos, sino de crear una infraestructura organizada que cumpla con tres objetivos clave:</p>
+            <ul>
+              <li><strong>Rendimiento:</strong> que los datos viajen rápido y sin interrupciones.</li>
+              <li><strong>Escalabilidad:</strong> que se pueda ampliar sin necesidad de rehacer todo desde cero.</li>
+              <li><strong>Confiabilidad:</strong> que la red siga funcionando incluso si algún componente falla.</li>
+            </ul>
+            <p>En redes modernas, especialmente en entornos como universidades, empresas y oficinas gubernamentales, el diseño de la red se basa en arquitecturas jerárquicas, que dividen la infraestructura en capas con roles bien definidos. Esto evita el caos de tener todos los dispositivos conectados de forma improvisada (lo que provoca lentitud, saturación y problemas difíciles de detectar).</p>
+            <p>Un diseño profesional también debe considerar el futuro:</p>
+            <ul>
+              <li>¿La red podrá soportar más usuarios el próximo año?</li>
+              <li>¿Es fácil agregar nuevos dispositivos?</li>
+              <li>¿Podrá manejar aplicaciones que requieran más velocidad o ancho de banda?</li>
+            </ul>
+            <div class="img-slot" data-label="Placeholder imagen 1.1 – Diseño de red">
+              <img alt="Esquema de diseño de red (placeholder)" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==">
+            </div>
+          </article>
+
+          <article id="u1-1-1" class="topic">
+            <h4>1.1.1 Diseño jerárquico de la red</h4>
+            <p>El diseño jerárquico divide la red en tres capas que se encargan de funciones específicas:</p>
+            <ul>
+              <li><strong>Capa de acceso</strong>
+                <ul>
+                  <li>Es la “puerta de entrada” de los usuarios y dispositivos a la red.</li>
+                  <li>Aquí se conectan las computadoras, impresoras, teléfonos IP, cámaras de seguridad y puntos de acceso inalámbricos.</li>
+                  <li>Ejemplo: los switches que hay en un salón de clases o en una oficina.</li>
+                </ul>
+              </li>
+              <li><strong>Capa de distribución</strong>
+                <ul>
+                  <li>Es el “controlador de tráfico” que conecta la capa de acceso con la de núcleo.</li>
+                  <li>Aplica políticas de seguridad, filtrado y priorización de tráfico.</li>
+                  <li>Ejemplo: switches más potentes que interconectan diferentes edificios dentro de un campus.</li>
+                </ul>
+              </li>
+              <li><strong>Capa de núcleo</strong>
+                <ul>
+                  <li>Es el “corazón” de la red.</li>
+                  <li>Transporta datos a gran velocidad entre las distintas partes de la red.</li>
+                  <li>Debe ser muy confiable, ya que un fallo aquí afecta a toda la organización.</li>
+                </ul>
+              </li>
+            </ul>
+            <p><strong>Ventajas del diseño jerárquico:</strong></p>
+            <ul>
+              <li>Mejor rendimiento gracias a la separación de funciones.</li>
+              <li>Mantenimiento más sencillo (puedes cambiar un switch de acceso sin afectar el núcleo).</li>
+              <li>Escalabilidad: es más fácil agregar nuevos segmentos de red.</li>
+            </ul>
+            <div class="img-slot" data-label="Placeholder imagen 1.1.1 – Jerarquía">
+              <img alt="Topología jerárquica (placeholder)">
+            </div>
+          </article>
+
+          <article id="u1-1-2" class="topic">
+            <h4>1.1.2 Expansión de la red</h4>
+            <p>La expansión de la red ocurre cuando la infraestructura actual ya no es suficiente para las necesidades de la organización. Esto puede pasar porque aumentan los usuarios, se instalan más dispositivos o se empiezan a usar aplicaciones que consumen mucho ancho de banda (videollamadas, streaming interno, sistemas de videovigilancia, etc.).</p>
+            <p><strong>Pasos clave para expandir la red:</strong></p>
+            <ul>
+              <li><strong>Evaluar la situación actual:</strong> medir cuántos usuarios y cuánto tráfico soporta hoy.</li>
+              <li><strong>Proyectar el crecimiento:</strong> estimar cuántos dispositivos y usuarios se sumarán en los próximos años.</li>
+              <li><strong>Seleccionar equipos compatibles:</strong> asegurarse de que los nuevos dispositivos funcionen con los existentes.</li>
+              <li><strong>Planificar la implementación:</strong> hacer cambios en horarios de baja actividad para no interrumpir el servicio.</li>
+              <li><strong>Probar y documentar:</strong> verificar que la expansión funcione como se esperaba y registrar los cambios.</li>
+            </ul>
+            <p><em>Ejemplo real:</em> En una universidad que abre una nueva facultad, la red debe crecer para conectar aulas, laboratorios y oficinas, lo que implica instalar más switches, puntos de acceso inalámbricos y posiblemente enlaces de fibra óptica para manejar el aumento del tráfico.</p>
+            <div class="img-slot" data-label="Placeholder imagen 1.1.2 – Expansión">
+              <img alt="Expansión de red (placeholder)">
+            </div>
+          </article>
+
+          <article id="u1-2" class="topic">
+            <h3>1.2 Selección de dispositivos</h3>
+            <h4>Explicación general</h4>
+            <p>La selección de dispositivos es una etapa fundamental porque la calidad, capacidad y características del hardware determinan el rendimiento y la estabilidad de la red. No es lo mismo montar una red para una cafetería que para un hospital o una empresa de software. En esta etapa se eligen los switches, routers, puntos de acceso, firewalls y otros equipos, considerando:</p>
+            <ul>
+              <li><strong>Capacidad de procesamiento y velocidad:</strong> para evitar cuellos de botella.</li>
+              <li><strong>Compatibilidad:</strong> que los equipos nuevos trabajen con los actuales.</li>
+              <li><strong>Funciones de seguridad:</strong> para proteger datos y evitar ataques.</li>
+              <li><strong>Facilidad de administración:</strong> poder configurarlos y monitorearlos de forma remota.</li>
+              <li><strong>Relación costo-beneficio:</strong> no siempre lo más caro es lo más adecuado.</li>
+            </ul>
+            <p>Un error común en redes pequeñas es comprar equipos domésticos para usos empresariales; esto puede provocar que se saturen o fallen rápidamente.</p>
+            <div class="img-slot" data-label="Placeholder imagen 1.2 – Dispositivos">
+              <img alt="Selección de hardware (placeholder)">
+            </div>
+          </article>
+
+          <article id="u1-2-1" class="topic">
+            <h4>1.2.1 Hardware del switch</h4>
+            <p>El switch es el dispositivo encargado de interconectar varios dispositivos dentro de la misma red local (LAN). Características importantes al seleccionarlo:</p>
+            <ul>
+              <li>Número de puertos: 8, 24, 48, según la cantidad de dispositivos a conectar.</li>
+              <li>Velocidad: Fast Ethernet (100 Mbps), Gigabit (1 Gbps) o 10 Gigabit (10 Gbps).</li>
+              <li>Administrable o no administrable: los administrables permiten configurar VLANs, priorizar tráfico y monitorear la red.</li>
+              <li>Soporte PoE (Power over Ethernet): útil para alimentar cámaras IP, teléfonos IP o puntos de acceso sin cables de corriente.</li>
+              <li>Capacidad de VLANs: para segmentar la red y mejorar la seguridad.</li>
+            </ul>
+            <div class="img-slot" data-label="Placeholder imagen 1.2.1 – Switch">
+              <img alt="Switch administrable (placeholder)">
+            </div>
+          </article>
+
+          <article id="u1-2-2" class="topic">
+            <h4>1.2.2 Hardware de router</h4>
+            <p>El router conecta diferentes redes, como la red interna de una empresa (LAN) con Internet (WAN). Características a evaluar:</p>
+            <ul>
+              <li>Velocidad de procesamiento: para manejar el tráfico sin retrasos.</li>
+              <li>Compatibilidad con IPv6: necesario para futuras conexiones.</li>
+              <li>Soporte de protocolos de enrutamiento como OSPF, EIGRP o BGP.</li>
+              <li>Seguridad integrada: firewall, VPN, filtrado de contenido.</li>
+              <li>Tipos de interfaces: Ethernet, fibra óptica, puertos seriales, etc.</li>
+            </ul>
+            <div class="img-slot" data-label="Placeholder imagen 1.2.2 – Router">
+              <img alt="Router empresarial (placeholder)">
+            </div>
+          </article>
+
+          <article id="u1-2-3" class="topic">
+            <h4>1.2.3 Administración de dispositivos</h4>
+            <p>Administrar dispositivos de red implica mantenerlos operativos, seguros y configurados adecuadamente. Buenas prácticas:</p>
+            <ul>
+              <li>Monitoreo constante: usando SNMP o herramientas como PRTG o Zabbix para detectar fallos.</li>
+              <li>Actualizaciones de firmware: para corregir fallos y vulnerabilidades.</li>
+              <li>Respaldos de configuración: para restaurar el sistema rápidamente en caso de fallas.</li>
+              <li>Seguridad de acceso: usar contraseñas fuertes, autenticación segura y acceso por SSH en lugar de Telnet.</li>
+              <li>Documentación técnica: registrar modelos, versiones, configuraciones y ubicaciones físicas de los dispositivos.</li>
+            </ul>
+            <div class="img-slot" data-label="Placeholder imagen 1.2.3 – Administración">
+              <img alt="Gestión de dispositivos (placeholder)">
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================= -->
+      <!-- UNIDAD 2                     -->
+      <!-- ============================= -->
+      <section id="u2" class="unit" aria-label="Unidad 2 – Redundancia de LAN">
+        <div class="unit-header">
+          <h2>Unidad 2 – Redundancia de LAN</h2>
+          <div class="unit-actions"><button class="btn" onclick="toggleUnit(this)">Colapsar</button></div>
+        </div>
+        <div class="unit-body">
+
+          <article id="u2-1" class="topic">
+            <h3>2.1 Conceptos de árbol de expansión</h3>
+            <h4>Explicación general</h4>
+            <p>En redes de área local (LAN) con switches interconectados, es común que existan enlaces redundantes para mejorar la disponibilidad. Sin embargo, estos enlaces pueden crear bucles (loops) en el tráfico de datos, provocando tormentas de broadcast y bloqueos en la red. Para prevenirlo se utiliza un árbol de expansión (Spanning Tree), un protocolo que detecta y desactiva los enlaces innecesarios, manteniendo solo uno activo y dejando los otros en espera para usarlos en caso de fallo.</p>
+            <p>En palabras simples: el árbol de expansión es como un guardia de tránsito que evita que los “autos” (paquetes de datos) den vueltas infinitas por la ciudad (red).</p>
+            <div class="img-slot" data-label="Placeholder 2.1 – STP conceptos">
+              <img alt="Conceptos STP (placeholder)">
+            </div>
+          </article>
+
+          <article id="u2-1-1" class="topic">
+            <h4>2.1.1 Propósito de árbol de expansión</h4>
+            <ul>
+              <li>Evitar bucles en la red que provocan tráfico excesivo y caídas.</li>
+              <li>Mantener redundancia segura: si el enlace principal falla, se activa uno de los enlaces en espera.</li>
+              <li>Asegurar estabilidad: sin bucles, la red opera de forma predecible y confiable.</li>
+            </ul>
+            <p>Ejemplo: si dos switches están conectados por dos cables diferentes, STP desactiva uno, pero lo mantiene listo para activarse si el primero falla.</p>
+            <div class="img-slot" data-label="Placeholder 2.1.1 – Propósito STP">
+              <img alt="Propósito STP (placeholder)">
+            </div>
+          </article>
+
+          <article id="u2-1-2" class="topic">
+            <h4>2.1.2 Funcionamiento de STP</h4>
+            <p>El Spanning Tree Protocol (STP) trabaja así:</p>
+            <ol>
+              <li><strong>Elección del switch raíz (Root Bridge):</strong> es el “jefe” de la topología y desde él se calculan las rutas.</li>
+              <li><strong>Determinación de rutas más cortas:</strong> usando un algoritmo para encontrar el camino más eficiente sin bucles.</li>
+              <li><strong>Bloqueo de puertos redundantes:</strong> los enlaces extra se mantienen en modo de espera.</li>
+              <li><strong>Reconvergencia:</strong> si un enlace activo falla, STP reactiva un enlace en espera en unos segundos.</li>
+            </ol>
+            <div class="img-slot" data-label="Placeholder 2.1.2 – Funcionamiento STP">
+              <img alt="Funcionamiento STP (placeholder)">
+            </div>
+          </article>
+
+          <article id="u2-2" class="topic">
+            <h3>2.2 Variedades de protocolos de árbol de expansión</h3>
+            <h4>Explicación general</h4>
+            <p>Con el tiempo, STP ha evolucionado en diferentes versiones para mejorar su velocidad y capacidades. Cada una tiene ventajas en diferentes escenarios. Las más comunes son PVST+ y Rapid PVST+. La diferencia principal entre ellas es la velocidad de convergencia (tiempo que tardan en reactivar un enlace redundante tras una falla) y la capacidad de trabajar con VLANs de forma independiente.</p>
+            <div class="img-slot" data-label="Placeholder 2.2 – Variantes STP">
+              <img alt="Variantes STP (placeholder)">
+            </div>
+          </article>
+
+          <article id="u2-2-1" class="topic">
+            <h4>2.2.1 Descripción general</h4>
+            <ul>
+              <li><strong>STP clásico (IEEE 802.1D):</strong> el original, lento para reconverger (30-50 segundos).</li>
+              <li><strong>PVST+ (Per-VLAN Spanning Tree Plus):</strong> permite un árbol de expansión independiente por cada VLAN.</li>
+              <li><strong>Rapid PVST+:</strong> versión rápida de PVST+, reconverge en 1-10 segundos.</li>
+            </ul>
+          </article>
+
+          <article id="u2-2-2" class="topic">
+            <h4>2.2.2 PVST+</h4>
+            <ul>
+              <li>Usado por Cisco.</li>
+              <li>Un árbol de expansión por VLAN: mayor flexibilidad y balanceo de carga.</li>
+              <li>Ejemplo: VLAN 10 puede usar un enlace como principal, y VLAN 20 otro enlace distinto como principal, aprovechando mejor la redundancia.</li>
+            </ul>
+          </article>
+
+          <article id="u2-2-3" class="topic">
+            <h4>2.2.3 PVST+ rápido</h4>
+            <ul>
+              <li>Basado en Rapid Spanning Tree Protocol (RSTP, IEEE 802.1w).</li>
+              <li>Reduce drásticamente el tiempo de recuperación tras fallos.</li>
+              <li>Ideal para redes donde la disponibilidad es crítica y no se puede esperar medio minuto para restablecer un enlace.</li>
+            </ul>
+          </article>
+
+          <article id="u2-3" class="topic">
+            <h3>2.3 Configuración del árbol de expansión</h3>
+            <h4>Explicación general</h4>
+            <p>Configurar STP o sus variantes implica elegir un switch raíz, establecer prioridades y verificar que los enlaces estén correctamente asignados. Una configuración correcta asegura que la redundancia funcione sin provocar bucles.</p>
+          </article>
+
+          <article id="u2-3-1" class="topic">
+            <h4>2.3.1 Configuración de PVST+</h4>
+            <ul>
+              <li>Definir la prioridad del switch raíz.</li>
+              <li>Ajustar costos de puertos para determinar rutas preferidas.</li>
+              <li>Asegurar que cada VLAN tenga su propio árbol.</li>
+            </ul>
+          </article>
+
+          <article id="u2-3-2" class="topic">
+            <h4>2.3.2 Configuración rápida de PVST+</h4>
+            <ul>
+              <li>Similar a PVST+, pero habilitando el modo rápido (RSTP).</li>
+              <li>Configurar roles de puertos (designado, raíz, alterno).</li>
+              <li>Comprobar compatibilidad con todos los switches de la red.</li>
+            </ul>
+          </article>
+
+          <article id="u2-3-3" class="topic">
+            <h4>2.3.3 Problemas de configuración de STP</h4>
+            <ul>
+              <li>Prioridades mal configuradas → elección de un switch raíz no deseado.</li>
+              <li>Costos de puertos incorrectos → rutas ineficientes.</li>
+              <li>Conexiones físicas incorrectas → pérdida de redundancia.</li>
+              <li>Versiones incompatibles entre switches.</li>
+            </ul>
+          </article>
+
+          <article id="u2-3-4" class="topic">
+            <h4>2.3.4 Administración de dispositivos</h4>
+            <ul>
+              <li>Monitorear estado de STP en tiempo real.</li>
+              <li>Actualizar firmware para evitar bugs.</li>
+              <li>Documentar la topología y la configuración por VLAN.</li>
+              <li>Realizar pruebas periódicas simulando fallos de enlaces.</li>
+            </ul>
+          </article>
+
+          <article id="u2-4" class="topic">
+            <h3>2.4 Protocolos de redundancia de primer salto</h3>
+            <h4>Explicación general</h4>
+            <p>Los protocolos de redundancia de primer salto (First Hop Redundancy Protocols, FHRP) aseguran que, si el router principal de una red LAN falla, otro router pueda tomar su lugar sin que los usuarios lo noten. Esto se logra usando una IP virtual compartida que siempre está activa, pero controlada por uno de los routers, y que automáticamente pasa al otro si hay un fallo.</p>
+          </article>
+
+          <article id="u2-4-1" class="topic">
+            <h4>2.4.1 Conceptos de protocolos de redundancia de primer salto</h4>
+            <ul>
+              <li>Funcionan en la capa 3 (red) del modelo OSI.</li>
+              <li>Usan direcciones IP virtuales como puerta de enlace predeterminada para los dispositivos.</li>
+              <li>La transición entre routers activos debe ser rápida para evitar pérdida de conectividad.</li>
+            </ul>
+          </article>
+
+          <article id="u2-4-2" class="topic">
+            <h4>2.4.2 Variedades de protocolos de redundancia de primer salto</h4>
+            <ul>
+              <li>HSRP (Hot Standby Router Protocol) – Propietario de Cisco.</li>
+              <li>VRRP (Virtual Router Redundancy Protocol) – Estándar abierto.</li>
+              <li>GLBP (Gateway Load Balancing Protocol) – Cisco, permite balancear tráfico entre varios routers.</li>
+            </ul>
+          </article>
+
+          <article id="u2-4-3" class="topic">
+            <h4>2.4.3 Verificación de FHRP</h4>
+            <ul>
+              <li>Revisar que la IP virtual esté activa.</li>
+              <li>Probar la conmutación por error desconectando el router principal.</li>
+              <li>Usar comandos como <span class="k">show standby</span> (HSRP) o <span class="k">show vrrp</span> para verificar el estado.</li>
+            </ul>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================= -->
+      <!-- UNIDAD 3                     -->
+      <!-- ============================= -->
+      <section id="u3" class="unit" aria-label="Unidad 3 – Agregación de enlaces">
+        <div class="unit-header">
+          <h2>Unidad 3 – Agregación de enlaces</h2>
+          <div class="unit-actions"><button class="btn" onclick="toggleUnit(this)">Colapsar</button></div>
+        </div>
+        <div class="unit-body">
+
+          <article id="u3-1" class="topic">
+            <h3>3.1 Conceptos del agregado de enlace</h3>
+            <h4>Explicación general</h4>
+            <p>En redes con mucho tráfico, a veces un solo enlace físico entre dispositivos (como switches o routers) no es suficiente para manejar todo el flujo de datos. El agregado de enlace es una técnica que combina dos o más enlaces físicos en un único enlace lógico. Esto aumenta la capacidad total y proporciona redundancia.</p>
+            <p>Imagina que un enlace de red es como un carril de carretera:</p>
+            <ul>
+              <li>Si tienes un solo carril, los autos (paquetes) se pueden atascar en horas pico.</li>
+              <li>Si agregas más carriles (enlaces) y los haces funcionar como uno solo, el tráfico fluye más rápido y, si un carril se bloquea, los demás siguen funcionando.</li>
+            </ul>
+            <p>En redes empresariales, esta técnica se conoce comúnmente como <strong>EtherChannel</strong> (en Cisco) o <em>Link Aggregation</em> (estándar IEEE 802.3ad / LACP).</p>
+            <p><strong>Ventajas principales del agregado de enlaces:</strong></p>
+            <ul>
+              <li>Mayor ancho de banda sin necesidad de reemplazar cables individuales por otros más rápidos.</li>
+              <li>Redundancia: si un cable falla, los demás siguen funcionando.</li>
+              <li>Balanceo de carga: el tráfico se distribuye entre los enlaces disponibles.</li>
+            </ul>
+            <div class="img-slot" data-label="Placeholder 3.1 – Agregado de enlace">
+              <img alt="Agregado de enlace (placeholder)">
+            </div>
+          </article>
+
+          <article id="u3-1-1" class="topic">
+            <h4>3.1.1 Agregación de enlaces</h4>
+            <ul>
+              <li>Consiste en unir varios enlaces Ethernet físicos para que funcionen como uno solo.</li>
+              <li>El equipo de red (switch o router) trata todos esos enlaces como si fueran un solo puerto lógico.</li>
+              <li>Requiere que ambos extremos (los dos switches o el switch y el router) soporten la misma tecnología de agregación.</li>
+              <li>Puede configurarse manualmente o usando protocolos automáticos como LACP (IEEE 802.3ad) o PAgP (propietario de Cisco).</li>
+            </ul>
+          </article>
+
+          <article id="u3-1-2" class="topic">
+            <h4>3.1.2 Funcionamiento de EtherChannel</h4>
+            <ul>
+              <li>EtherChannel es la implementación de Cisco para la agregación de enlaces.</li>
+              <li>Permite agrupar hasta 8 enlaces físicos en un solo enlace lógico.</li>
+              <li>Utiliza PAgP (Port Aggregation Protocol) o LACP (Link Aggregation Control Protocol) para negociar la creación del canal.</li>
+              <li>Distribuye el tráfico usando un algoritmo de <em>hashing</em>, que puede basarse en direcciones MAC, direcciones IP o puertos TCP/UDP.</li>
+              <li>Si un enlace físico dentro del EtherChannel falla, el resto sigue funcionando sin que se caiga la conexión.</li>
+            </ul>
+            <p><em>Ejemplo práctico:</em> Dos switches conectados con 4 cables de 1 Gbps pueden formar un EtherChannel de <strong>4 Gbps</strong> de capacidad total, con tolerancia a fallos.</p>
+          </article>
+
+          <article id="u3-2" class="topic">
+            <h3>3.2 Configuración del agregado de enlaces</h3>
+            <h4>Explicación general</h4>
+            <p>Configurar un agregado de enlaces implica decirle a los dispositivos qué puertos se van a unir y qué protocolo se usará para negociar la conexión. Un error común es conectar físicamente los cables pero no configurarlos como EtherChannel; en ese caso, STP podría bloquear algunos enlaces para evitar bucles, desperdiciando capacidad.</p>
+          </article>
+
+          <article id="u3-2-1" class="topic">
+            <h4>3.2.1 Configuración de EtherChannel</h4>
+            <p><strong>Pasos generales (en Cisco):</strong></p>
+            <ol>
+              <li>Seleccionar los puertos que formarán parte del EtherChannel.</li>
+              <li>Configurar el modo de agregación:
+                <ul>
+                  <li><strong>PAgP:</strong> <span class="k">desirable</span> o <span class="k">auto</span>.</li>
+                  <li><strong>LACP:</strong> <span class="k">active</span> o <span class="k">passive</span>.</li>
+                  <li><strong>On:</strong> fuerza el canal sin usar protocolo de negociación.</li>
+                </ul>
+              </li>
+              <li>Asegurar que todos los puertos tengan:
+                <ul>
+                  <li>Mismas velocidades.</li>
+                  <li>Mismo modo dúplex.</li>
+                  <li>Misma configuración de VLANs (en modo troncal o acceso).</li>
+                </ul>
+              </li>
+              <li>Verificar que el canal se formó correctamente.</li>
+            </ol>
+          </article>
+
+          <article id="u3-2-2" class="topic">
+            <h4>3.2.2 Verificación y resolución de problemas del EtherChannel</h4>
+            <ul>
+              <li><strong>Comandos útiles en Cisco:</strong>
+                <ul>
+                  <li><span class="k">show etherchannel summary</span> → muestra el estado del canal.</li>
+                  <li><span class="k">show running-config</span> → verifica configuración de puertos.</li>
+                  <li><span class="k">show interfaces port-channel</span> → estadísticas de uso y errores.</li>
+                </ul>
+              </li>
+              <li><strong>Problemas comunes:</strong>
+                <ul>
+                  <li>Configuraciones distintas en cada extremo.</li>
+                  <li>Velocidades o modos dúplex diferentes.</li>
+                  <li>VLANs mal configuradas.</li>
+                  <li>Conexiones físicas defectuosas.</li>
+                </ul>
+              </li>
+              <li><strong>Solución:</strong>
+                <ul>
+                  <li>Revisar que todos los puertos sean idénticos en configuración.</li>
+                  <li>Usar el mismo protocolo en ambos extremos.</li>
+                  <li>Sustituir cables dañados.</li>
+                </ul>
+              </li>
+            </ul>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================= -->
+      <!-- UNIDAD 4                     -->
+      <!-- ============================= -->
+      <section id="u4" class="unit" aria-label="Unidad 4 – LAN inalámbricas">
+        <div class="unit-header">
+          <h2>Unidad 4 – LAN inalámbricas</h2>
+          <div class="unit-actions"><button class="btn" onclick="toggleUnit(this)">Colapsar</button></div>
+        </div>
+        <div class="unit-body">
+          <article id="u4-1" class="topic">
+            <h3>4.1 Conceptos de tecnología inalámbrica</h3>
+            <h4>Explicación general</h4>
+            <p>Las LAN inalámbricas (WLAN) son redes que permiten conectar dispositivos sin necesidad de cables físicos, usando señales de radio para transmitir datos. La tecnología inalámbrica ha transformado la forma en que nos conectamos, ofreciendo movilidad, flexibilidad y facilidad de instalación. En un entorno empresarial, escolar o doméstico, una WLAN permite que laptops, smartphones, tablets, impresoras y otros dispositivos se conecten sin depender de conexiones por cable.</p>
+            <p><strong>Ventajas:</strong></p>
+            <ul>
+              <li>Movilidad: moverse libremente dentro del área de cobertura.</li>
+              <li>Instalación más sencilla y menos costosa que tender cables.</li>
+              <li>Fácil ampliación y conexión de nuevos dispositivos.</li>
+            </ul>
+            <p><strong>Desventajas:</strong></p>
+            <ul>
+              <li>Más susceptible a interferencias y a pérdida de señal.</li>
+              <li>Seguridad más compleja: las señales se transmiten por el aire y pueden ser interceptadas.</li>
+              <li>Rendimiento variable según la distancia y los obstáculos.</li>
+            </ul>
+            <div class="img-slot" data-label="Placeholder 4.1 – Conceptos WLAN">
+              <img alt="Conceptos WLAN (placeholder)">
+            </div>
+          </article>
+
+          <article id="u4-1-1" class="topic">
+            <h4>4.1.1 Introducción a la tecnología inalámbrica</h4>
+            <ul>
+              <li>Utiliza ondas de radio para transmitir datos en frecuencias como 2.4 GHz y 5 GHz.</li>
+              <li>La norma más común es IEEE 802.11, que define los estándares Wi-Fi.</li>
+              <li>Los dispositivos deben estar dentro del rango de un punto de acceso (AP) para conectarse.</li>
+              <li>La velocidad y estabilidad dependen de factores como interferencias, número de usuarios y distancia al AP.</li>
+            </ul>
+          </article>
+
+          <article id="u4-1-2" class="topic">
+            <h4>4.1.2 Componentes de WLANs</h4>
+            <ol>
+              <li><strong>Punto de acceso (AP):</strong> emite y recibe las señales inalámbricas, conectando dispositivos a la red cableada.</li>
+              <li><strong>Clientes inalámbricos:</strong> dispositivos como laptops, celulares, tablets o impresoras Wi‑Fi.</li>
+              <li><strong>Controladores inalámbricos:</strong> gestionan varios APs en redes grandes.</li>
+              <li><strong>Antenas:</strong> pueden ser internas o externas, omnidireccionales o direccionales según la cobertura deseada.</li>
+            </ol>
+          </article>
+
+          <article id="u4-1-3" class="topic">
+            <h4>4.1.3 Topologías de WLAN 802.11</h4>
+            <ul>
+              <li><strong>Infraestructura:</strong> los dispositivos se conectan a través de un AP.</li>
+              <li><strong>Ad‑hoc:</strong> conexión directa entre dispositivos sin AP (poco común en entornos empresariales).</li>
+              <li><strong>Malla (mesh):</strong> varios APs interconectados que extienden la cobertura y se comunican entre sí.</li>
+            </ul>
+          </article>
+
+          <article id="u4-2" class="topic">
+            <h3>4.2 Operaciones de LAN inalámbrica</h3>
+            <h4>Explicación general</h4>
+            <p>Las WLAN no solo transmiten datos “mágicamente por el aire”: siguen un conjunto de reglas y procesos definidos por el estándar 802.11. Incluyen cómo se envían las tramas, cómo se gestionan las conexiones y cómo se evita que dos dispositivos transmitan al mismo tiempo causando colisiones.</p>
+          </article>
+
+          <article id="u4-2-1" class="topic">
+            <h4>4.2.1 Estructura de tramas 802.11</h4>
+            <ul>
+              <li>Similar a las tramas Ethernet, pero adaptadas a la transmisión inalámbrica.</li>
+              <li>Contienen campos como:
+                <ul>
+                  <li><strong>Cabecera MAC</strong> (direcciones, control de trama).</li>
+                  <li><strong>Cuerpo de datos</strong>.</li>
+                  <li><strong>CRC</strong> para verificar integridad.</li>
+                </ul>
+              </li>
+              <li>Incluyen información adicional como el SSID y la secuencia de control.</li>
+            </ul>
+          </article>
+
+          <article id="u4-2-2" class="topic">
+            <h4>4.2.2 Operación inalámbrica</h4>
+            <ul>
+              <li>Los dispositivos escanean canales para encontrar redes disponibles.</li>
+              <li>Se autentican y asocian con el AP elegido.</li>
+              <li>El AP asigna una dirección IP (directamente o a través de un servidor DHCP).</li>
+              <li>El tráfico se transmite y recibe en paquetes codificados para seguridad.</li>
+            </ul>
+          </article>
+
+          <article id="u4-2-3" class="topic">
+            <h4>4.2.3 Administración de canales</h4>
+            <ul>
+              <li>El espectro de frecuencias se divide en canales para evitar interferencias.</li>
+              <li>En 2.4 GHz, los canales 1, 6 y 11 son los más usados porque no se solapan.</li>
+              <li>En 5 GHz hay más canales y menos interferencias, pero el alcance es menor.</li>
+              <li>Una mala elección de canal provoca lentitud y desconexiones.</li>
+            </ul>
+          </article>
+
+          <article id="u4-3" class="topic">
+            <h3>4.3 Seguridad de una LAN inalámbrica</h3>
+            <h4>Explicación general</h4>
+            <p>La seguridad en WLAN es más compleja que en redes cableadas porque las señales pueden ser captadas por cualquier dispositivo dentro del rango. Por eso, se usan métodos de cifrado y autenticación para evitar accesos no autorizados.</p>
+          </article>
+
+          <article id="u4-3-1" class="topic">
+            <h4>4.3.1 Amenazas de WLAN</h4>
+            <ul>
+              <li>Intrusos que se conectan sin permiso.</li>
+              <li>Interferencias intencionales (jamming) para bloquear la señal.</li>
+              <li>Robo de información mediante sniffing de paquetes.</li>
+              <li>Puntos de acceso falsos (rogue AP) para engañar a los usuarios.</li>
+            </ul>
+          </article>
+
+          <article id="u4-3-2" class="topic">
+            <h4>4.3.2 Protección de WLAN</h4>
+            <ul>
+              <li>Usar cifrado fuerte: WPA2 o WPA3 (evitar WEP y WPA).</li>
+              <li>Autenticación por 802.1X en redes empresariales.</li>
+              <li>Filtrado de direcciones MAC (aunque no es infalible).</li>
+              <li>Desactivar el broadcast del SSID en redes sensibles.</li>
+              <li>Actualizar firmware de APs para cerrar vulnerabilidades.</li>
+            </ul>
+          </article>
+
+          <article id="u4-4" class="topic">
+            <h3>4.4 Configuración de LAN inalámbricas</h3>
+            <h4>Explicación general</h4>
+            <p>Configurar una WLAN implica preparar el AP o router inalámbrico, asignar seguridad, definir el nombre de la red y asegurarse de que los clientes puedan conectarse sin problemas. En redes grandes, la configuración debe ser consistente en todos los APs para evitar problemas de roaming y cobertura.</p>
+          </article>
+
+          <article id="u4-4-1" class="topic">
+            <h4>4.4.1 Configuración de router inalámbrico</h4>
+            <ul>
+              <li>Acceder a la interfaz web o consola del dispositivo.</li>
+              <li>Asignar un SSID y un canal óptimo.</li>
+              <li>Configurar seguridad WPA2/WPA3 con contraseña fuerte.</li>
+              <li>Activar DHCP si el router será el que asigne IPs.</li>
+              <li>Ajustar potencia de señal para cubrir el área deseada.</li>
+            </ul>
+          </article>
+
+          <article id="u4-4-2" class="topic">
+            <h4>4.4.2 Configuración de clientes inalámbricos</h4>
+            <ul>
+              <li>Escanear redes disponibles y elegir el SSID correcto.</li>
+              <li>Introducir la contraseña de seguridad.</li>
+              <li>Configurar IP manual si es necesario (en redes sin DHCP).</li>
+              <li>Verificar conexión y velocidad.</li>
+            </ul>
+          </article>
+
+          <article id="u4-4-3" class="topic">
+            <h4>4.4.3 Resolución de problemas WLAN</h4>
+            <ul>
+              <li>Verificar que el AP esté encendido y emitiendo.</li>
+              <li>Comprobar que el cliente esté dentro del rango.</li>
+              <li>Revisar configuraciones de seguridad y contraseña.</li>
+              <li>Cambiar de canal si hay interferencias.</li>
+              <li>Reiniciar AP y cliente si persisten los problemas.</li>
+            </ul>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ============================= -->
+      <!-- UNIDAD 5                     -->
+      <!-- ============================= -->
+      <section id="u5" class="unit" aria-label="Unidad 5 – OSPF Multiárea">
+        <div class="unit-header">
+          <h2>Unidad 5 – OSPF Multiárea</h2>
+          <div class="unit-actions"><button class="btn" onclick="toggleUnit(this)">Colapsar</button></div>
+        </div>
+        <div class="unit-body">
+
+          <article id="u5-1" class="topic">
+            <h3>5.1 Funcionamiento de OSPF multiárea</h3>
+            <h4>Explicación general</h4>
+            <p>OSPF (Open Shortest Path First) es un protocolo de enrutamiento dinámico de tipo link-state, usado en redes IP para encontrar la ruta más eficiente entre dos puntos. En su versión básica, OSPF puede operar en una sola área (área 0 o backbone), pero en redes grandes, manejar todo como una única área puede ser poco eficiente.</p>
+            <p>Aquí entra el concepto de OSPF multiárea:</p>
+            <ul>
+              <li>Se divide la red en varias áreas OSPF para mejorar rendimiento, reducir el consumo de CPU y de ancho de banda, y facilitar la administración.</li>
+              <li>Todas las áreas deben conectarse directa o indirectamente con el área 0 (área principal o backbone).</li>
+              <li>La idea es contener el tráfico de enrutamiento dentro de cada área y solo enviar la información esencial al resto de la red.</li>
+            </ul>
+            <p><strong>Ventajas del OSPF multiárea:</strong></p>
+            <ul>
+              <li>Menor tabla de enrutamiento en cada router.</li>
+              <li>Menos uso de ancho de banda para actualizaciones.</li>
+              <li>Más rápida convergencia (adaptación ante cambios).</li>
+              <li>Mejor organización lógica de la red.</li>
+            </ul>
+            <div class="img-slot" data-label="Placeholder 5.1 – OSPF multiárea">
+              <img alt="OSPF multiárea (placeholder)">
+            </div>
+          </article>
+
+          <article id="u5-1-1" class="topic">
+            <h4>5.1.1 Funcionamiento de LSA de OSPF multiárea</h4>
+            <ul>
+              <li>OSPF usa LSA (Link-State Advertisements) para intercambiar información sobre rutas y estados de enlaces.</li>
+              <li>En multiárea, las LSAs se limitan dentro de cada área, y solo ciertos tipos de LSA se envían al backbone.</li>
+              <li><strong>Tipos comunes de LSA:</strong>
+                <ol>
+                  <li>Tipo 1: información de router dentro de un área.</li>
+                  <li>Tipo 2: información de redes multiacceso (Ethernet, etc.).</li>
+                  <li>Tipo 3: resumen de rutas entre áreas.</li>
+                  <li>Tipo 4 y 5: información sobre rutas externas a OSPF.</li>
+                </ol>
+              </li>
+            </ul>
+          </article>
+
+          <article id="u5-1-2" class="topic">
+            <h4>5.1.2 Tabla de routing y tipos de rutas OSPF</h4>
+            <ul>
+              <li><strong>O</strong> → Ruta intra-área (dentro de la misma área).</li>
+              <li><strong>O IA</strong> → Ruta inter-área (entre áreas OSPF).</li>
+              <li><strong>O E1 / O E2</strong> → Ruta externa (importada desde otro protocolo).</li>
+              <li>En multiárea, las tablas son más pequeñas porque cada router solo conoce rutas necesarias para llegar a otras áreas.</li>
+            </ul>
+          </article>
+
+          <article id="u5-2" class="topic">
+            <h3>5.2 Configuración OSPF de diversas áreas</h3>
+            <h4>Explicación general</h4>
+            <p>Configurar OSPF en múltiples áreas implica:</p>
+            <ul>
+              <li>Asignar un ID de proceso OSPF.</li>
+              <li>Definir las interfaces y la área a la que pertenece cada una.</li>
+              <li>Configurar el backbone (área 0).</li>
+              <li>Usar routers ABR (Area Border Routers) para conectar diferentes áreas.</li>
+            </ul>
+          </article>
+
+          <article id="u5-2-1" class="topic">
+            <h4>5.2.1 Configuración de OSPF de diversas áreas</h4>
+            <p><strong>Pasos básicos (en Cisco):</strong></p>
+            <pre class="k">router ospf &lt;ID_proceso&gt;
+network &lt;IP_red&gt; &lt;wildcard_mask&gt; area &lt;ID_area&gt;</pre>
+            <ul>
+              <li>Configurar el área 0 como backbone.</li>
+              <li>Configurar ABRs con interfaces en dos o más áreas.</li>
+            </ul>
+          </article>
+
+          <article id="u5-2-2" class="topic">
+            <h4>5.2.2 Resumen de rutas OSPF</h4>
+            <ul>
+              <li>Se usa para reducir la cantidad de rutas anunciadas a otras áreas.</li>
+              <li><strong>Configuración típica en el ABR:</strong>
+                <pre class="k">area &lt;ID_area&gt; range &lt;IP_red&gt; &lt;máscara&gt;</pre>
+              </li>
+              <li>Esto agrupa varias rutas en una sola entrada de resumen, ahorrando espacio y procesamiento.</li>
+            </ul>
+          </article>
+
+          <article id="u5-2-3" class="topic">
+            <h4>5.2.3 Verificación de OSPF de diversas áreas</h4>
+            <ul>
+              <li><span class="k">show ip ospf neighbor</span> → verifica relaciones de vecindad.</li>
+              <li><span class="k">show ip route ospf</span> → lista rutas aprendidas por OSPF.</li>
+              <li><span class="k">show ip ospf database</span> → muestra LSAs conocidas.</li>
+              <li>Importante verificar que todas las áreas estén conectadas al área 0.</li>
+            </ul>
+          </article>
+
+        </div>
+      </section>
+<!-- ============================= -->
+<!-- UNIDAD 6                     -->
+<!-- ============================= -->
+<section id="u6" class="unit" aria-label="Unidad 6 – EIGRP">
+  <div class="unit-header">
+    <h2>Unidad 6 – EIGRP</h2>
+    <div class="unit-actions"><button class="btn" onclick="toggleUnit(this)">Colapsar</button></div>
+  </div>
+
+  <div class="unit-body">
+
+    <!-- 6.1 -->
+    <article id="u6-1" class="topic">
+      <h3>6.1 Características de EIGRP</h3>
+      <h4>Explicación general</h4>
+      <p><strong>EIGRP (Enhanced Interior Gateway Routing Protocol)</strong> es un protocolo de enrutamiento dinámico desarrollado por Cisco (aunque desde 2013 tiene una versión estándar abierta). Se considera un <em>protocolo híbrido</em>, ya que combina características de protocolos de vector de distancia y de estado de enlace, lo que le da rapidez en la convergencia y eficiencia en el uso de recursos.</p>
+      <p><strong>Es ampliamente usado en redes empresariales porque:</strong></p>
+      <ul>
+        <li>Es rápido para adaptarse a cambios en la topología.</li>
+        <li>Consume poco ancho de banda para actualizaciones.</li>
+        <li>Soporta balanceo de carga en rutas con diferentes métricas (hasta 6 caminos por defecto).</li>
+        <li>Puede trabajar con IPv4 e IPv6.</li>
+      </ul>
+      <div class="img-slot" data-label="Placeholder 6.1 – EIGRP general">
+        <img alt="EIGRP visión general (placeholder)">
+      </div>
+    </article>
+
+    <article id="u6-1-1" class="topic">
+      <h4>6.1.1 Características básicas de EIGRP</h4>
+      <ul>
+        <li>Convergencia rápida gracias al algoritmo DUAL.</li>
+        <li>Usa actualizaciones parciales: solo envía cambios cuando es necesario.</li>
+        <li>Mantiene relaciones de vecindad con routers directamente conectados.</li>
+        <li>Soporta VLSM (máscaras de subred variables) y CIDR.</li>
+        <li>Balancea carga en rutas con métricas iguales o distintas.</li>
+      </ul>
+    </article>
+
+    <article id="u6-1-2" class="topic">
+      <h4>6.1.2 Tipos de paquetes EIGRP</h4>
+      <p>EIGRP utiliza 5 tipos de paquetes:</p>
+      <ol>
+        <li><strong>Hello</strong> → para descubrir y mantener vecinos.</li>
+        <li><strong>Update</strong> → envía información de rutas a vecinos.</li>
+        <li><strong>Query</strong> → solicita información de rutas cuando una falla ocurre.</li>
+        <li><strong>Reply</strong> → respuesta a una Query.</li>
+        <li><strong>ACK</strong> → confirma recepción de paquetes.</li>
+      </ol>
+    </article>
+
+    <article id="u6-1-3" class="topic">
+      <h4>6.1.3 Mensajes de EIGRP</h4>
+      <ul>
+        <li>Multicast a la dirección <span class="k">224.0.0.10</span> para comunicación entre vecinos.</li>
+        <li>Unicast cuando se necesita enviar información a un vecino específico.</li>
+        <li>Mensajes confiables usando RTP (Reliable Transport Protocol) propio de EIGRP.</li>
+      </ul>
+    </article>
+
+    <!-- 6.2 -->
+    <article id="u6-2" class="topic">
+      <h3>6.2 Configuración de EIGRP para IPv4</h3>
+      <h4>Explicación general</h4>
+      <p>Para usar EIGRP en IPv4, los routers deben:</p>
+      <ul>
+        <li>Tener interfaces con direcciones IPv4 configuradas.</li>
+        <li>Activar EIGRP con un ID de sistema autónomo (AS).</li>
+        <li>Especificar qué redes anunciar.</li>
+        <li>Ajustar parámetros como métricas, timers y autenticación si es necesario.</li>
+      </ul>
+      <div class="img-slot" data-label="Placeholder 6.2 – Configuración IPv4">
+        <img alt="Configuración EIGRP IPv4 (placeholder)">
+      </div>
+    </article>
+
+    <article id="u6-2-1" class="topic">
+      <h4>6.2.1 Configuración de EIGRP con IPv4</h4>
+      <p><strong>Ejemplo básico en Cisco:</strong></p>
+      <pre class="k">router eigrp &lt;AS&gt;
+ network &lt;IP_red&gt; &lt;wildcard_mask&gt;
+ no auto-summary</pre>
+      <ul>
+        <li><span class="k">&lt;AS&gt;</span> → número que identifica el dominio de enrutamiento EIGRP.</li>
+        <li><span class="k">no auto-summary</span> → evita sumarización automática de redes.</li>
+      </ul>
+    </article>
+
+    <article id="u6-2-2" class="topic">
+      <h4>6.2.2 Verificación de EIGRP con IPv4</h4>
+      <ul>
+        <li><span class="k">show ip eigrp neighbors</span> → muestra routers vecinos.</li>
+        <li><span class="k">show ip route eigrp</span> → muestra rutas aprendidas por EIGRP.</li>
+        <li><span class="k">show ip protocols</span> → parámetros activos de EIGRP.</li>
+      </ul>
+    </article>
+
+    <!-- 6.3 -->
+    <article id="u6-3" class="topic">
+      <h3>6.3 Funcionamiento de EIGRP</h3>
+      <h4>Explicación general</h4>
+      <p>EIGRP mantiene una <strong>tabla de topología</strong> con todas las rutas conocidas y selecciona las mejores para colocarlas en la tabla de enrutamiento usando su algoritmo <strong>DUAL (Diffusing Update Algorithm)</strong>. Este algoritmo evita bucles y permite convergencia rápida.</p>
+      <div class="img-slot" data-label="Placeholder 6.3 – DUAL/topología">
+        <img alt="Algoritmo DUAL (placeholder)">
+      </div>
+    </article>
+
+    <article id="u6-3-1" class="topic">
+      <h4>6.3.1 Detección inicial de rutas EIGRP</h4>
+      <ul>
+        <li>Los routers envían paquetes <em>Hello</em> para encontrar vecinos.</li>
+        <li>Intercambian información de rutas usando paquetes <em>Update</em>.</li>
+        <li>Guardan las rutas en la tabla de topología.</li>
+      </ul>
+    </article>
+
+    <article id="u6-3-2" class="topic">
+      <h4>6.3.2 Métricas</h4>
+      <p>EIGRP calcula la mejor ruta usando:</p>
+      <ul>
+        <li><strong>Ancho de banda mínimo</strong> del camino.</li>
+        <li><strong>Retraso acumulado</strong>.</li>
+        <li>También puede considerar <em>carga</em> y <em>confiabilidad</em> si se configura.</li>
+      </ul>
+    </article>
+
+    <article id="u6-3-3" class="topic">
+      <h4>6.3.3 DUAL y la tabla de topología</h4>
+      <ul>
+        <li><strong>Successor</strong>: ruta principal hacia un destino.</li>
+        <li><strong>Feasible successor</strong>: ruta de respaldo que cumple la condición de factibilidad (garantiza que no hay bucles).</li>
+        <li>La tabla de topología guarda todas las rutas y su viabilidad.</li>
+      </ul>
+    </article>
+
+    <article id="u6-3-4" class="topic">
+      <h4>6.3.4 DUAL y la convergencia</h4>
+      <ul>
+        <li>Si la ruta principal falla y existe un <em>feasible successor</em>, el cambio es inmediato.</li>
+        <li>Si no existe, DUAL envía consultas a los vecinos para encontrar una nueva ruta.</li>
+        <li>Esto permite una convergencia más rápida que en protocolos como RIP.</li>
+      </ul>
+    </article>
+
+    <!-- 6.4 -->
+    <article id="u6-4" class="topic">
+      <h3>6.4 Configuración de EIGRP para IPv6</h3>
+      <h4>Explicación general</h4>
+      <p>En IPv6, EIGRP mantiene la misma lógica que en IPv4, pero con cambios en la configuración debido a la sintaxis y al manejo de direcciones.</p>
+      <div class="img-slot" data-label="Placeholder 6.4 – Configuración IPv6">
+        <img alt="Configuración EIGRP IPv6 (placeholder)">
+      </div>
+    </article>
+
+    <article id="u6-4-1" class="topic">
+      <h4>6.4.1 Comparación entre EIGRP para IPv4 e IPv6</h4>
+      <ul>
+        <li>Usa el mismo algoritmo DUAL.</li>
+        <li>La configuración en IPv6 es por interfaz, no mediante el comando <span class="k">network</span>.</li>
+        <li>En IPv6 se debe habilitar explícitamente el enrutamiento IPv6 (<span class="k">ipv6 unicast-routing</span>).</li>
+      </ul>
+    </article>
+
+    <article id="u6-4-2" class="topic">
+      <h4>6.4.2 Configuración de EIGRP para IPv6</h4>
+      <p><strong>Ejemplo básico:</strong></p>
+      <pre class="k">ipv6 unicast-routing
+ipv6 router eigrp &lt;AS&gt;
+ no shutdown
+ eigrp router-id &lt;ID&gt;
+!
+interface &lt;nombre&gt;
+ ipv6 eigrp &lt;AS&gt;</pre>
+    </article>
+
+    <article id="u6-4-3" class="topic">
+      <h4>6.4.3 Verificación de EIGRP para IPv6</h4>
+      <ul>
+        <li><span class="k">show ipv6 eigrp neighbors</span> → vecinos activos.</li>
+        <li><span class="k">show ipv6 route eigrp</span> → rutas aprendidas.</li>
+        <li><span class="k">show ipv6 protocols</span> → parámetros de configuración.</li>
+      </ul>
+    </article>
+
+  </div>
+</section>
+
+</html>
